@@ -49,7 +49,7 @@ button:focus-visible{outline:3px solid #fff;outline-offset:2px}
 .scene{position:absolute;inset:0;width:100%;height:100%}
 #vDay{background:#bfe8fa}
 #ph,#phB{display:none!important}
-.frame img{display:block!important;transform:rotate(-2deg);border:7px solid #fff!important;border-bottom-width:22px!important;border-radius:6px!important;box-shadow:0 12px 26px rgba(40,80,20,.35)!important}
+.frame img{display:block!important;width:100%;height:100%;object-fit:cover;object-position:center 30%;cursor:zoom-in;transform:rotate(-1.5deg);border:7px solid #fff!important;border-bottom-width:22px!important;border-radius:6px!important;box-shadow:0 12px 26px rgba(40,80,20,.35)!important}
 .kite{transform-origin:70px 300px;animation:sway 6s ease-in-out infinite alternate}
 @keyframes sway{from{transform:rotate(-4deg) translate(0,0)}to{transform:rotate(3deg) translate(8px,-6px)}}
 .clouds{animation:drift 40s linear infinite alternate}
@@ -66,18 +66,18 @@ button:focus-visible{outline:3px solid #fff;outline-offset:2px}
 .tools button{width:44px;height:44px;border-radius:50%;display:grid;place-items:center;background:#ff8a50;-webkit-backdrop-filter:blur(8px);backdrop-filter:blur(8px);box-shadow:inset 0 0 0 1px rgba(255,255,255,.35)}
 .tools .t1{background:var(--pink);box-shadow:0 3px 10px rgba(0,0,0,.25);color:#fff;font-weight:800;font-size:12px;line-height:1.05;text-align:center}
 .tools svg{width:21px;height:21px;fill:none;stroke:#fff;stroke-width:2;stroke-linecap:round;stroke-linejoin:round}
-.center{text-align:center;color:#14181f;pointer-events:none;margin-top:4vh}
-.num{font-weight:800;font-size:clamp(130px,38vw,170px);line-height:.95;letter-spacing:-4px;color:#0d1a8c;-webkit-text-stroke:8px #fff;paint-order:stroke fill;text-shadow:0 8px 22px rgba(20,60,120,.25)}
+.center{text-align:center;color:#14181f;pointer-events:none;margin-top:1.5vh}
+.num{font-weight:800;font-size:clamp(104px,30vw,150px);line-height:.95;letter-spacing:-4px;color:#0d1a8c;-webkit-text-stroke:8px #fff;paint-order:stroke fill;text-shadow:0 8px 22px rgba(20,60,120,.25)}
 .wd{display:flex;align-items:center;justify-content:center;gap:12px;font-weight:700;font-size:28px;letter-spacing:.04em;color:#14181f;text-shadow:0 0 10px rgba(255,255,255,.9),0 0 3px #fff;margin-top:4px}
 .wd::before,.wd::after{content:"";width:26px;height:2px;border-radius:2px;background:#0d1a8c;opacity:.5}
 .sub{font-size:15px;font-weight:600;margin-top:4px;color:#1d3d7a;text-shadow:0 0 8px #fff,0 0 3px #fff}
 .ev{display:inline-block;margin-top:10px;background:var(--pink);color:#fff;font-weight:600;font-size:14.5px;padding:5px 14px;border-radius:999px;box-shadow:0 3px 10px rgba(0,0,0,.25)}
 .ev:empty{display:none}
-.frame{flex:1;min-height:0;width:100%;display:flex;align-items:center;justify-content:center;padding:14px 18px}
+.frame{flex:1;min-height:0;width:100%;display:flex;align-items:center;justify-content:center;padding:10px 14px 12px}
 .frame img{display:none;max-width:100%;max-height:100%;border-radius:18px;border:5px solid #fff;box-shadow:0 14px 34px rgba(13,71,161,.45)}
 .land .frame img{display:block}
 .quote{margin:0;padding:0 24px 14px;color:#16240f;text-align:center;text-shadow:0 0 8px rgba(255,255,255,.95),0 0 2px #fff;width:100%}
-.quote p{margin:0;font-size:20px;line-height:1.38;font-weight:500;text-wrap:balance}
+.quote p{margin:0;font-size:18px;line-height:1.38;font-weight:500;text-wrap:balance}
 .quote cite{display:block;text-align:right;font-size:15px;margin-top:4px;opacity:.85;font-style:italic}
 .hd{font-size:13px;color:#1f3a12;margin-top:6px}
 .hd b{font-weight:600}
@@ -313,6 +313,8 @@ function info(dt){
 let sel=today(), shown=new Date(sel.getFullYear(),sel.getMonth(),1), picOff=0;
 try{picOff=+localStorage.getItem('picOffGD')||0}catch(e){}
 const picFor=m=>PICS[(MIMG[m-1]+picOff)%PICS.length];
+const hsh=j=>(Math.imul(j,2654435761)>>>0)%PICS.length;
+const picDay=j=>{let i=hsh(j);if(i===hsh(j-1))i=(i+1)%PICS.length;return PICS[(i+picOff)%PICS.length]};
 
 function setPhoto(n){
   const s=SRC(n),ph=$('ph'),v=$('vDay');
@@ -336,7 +338,7 @@ function renderDay(){
   $('cMl').textContent=x.big?'THÁNG ĐỦ':'THÁNG THIẾU';
   $('cM').textContent=x.l.m+(x.l.leap?'N':'');$('cMc').textContent=x.cm;
   $('cY').textContent=x.l.y;$('cYc').textContent=x.cy;
-  tick();setPhoto(picFor(x.m));
+  tick();setPhoto(picDay(x.jd));
 }
 function tick(){
   const n=new Date(),h=n.getHours(),x=info(sel),ch=Math.floor((h+1)/2)%12;
@@ -373,7 +375,7 @@ $('tDay').onclick=()=>tab('day');$('tMonth').onclick=()=>tab('month');$('pill').
 $('dPrev').onclick=()=>step(-1);$('dNext').onclick=()=>step(1);
 $('bToday').onclick=()=>{sel=today();renderDay()};
 $('bPic').onclick=()=>{picOff=(picOff+1)%PICS.length;try{localStorage.setItem('picOffGD',picOff)}catch(e){}renderDay()};
-$('bView').onclick=()=>{$('lbImg').src=$('ph').src;$('lb').classList.add('on')};
+$('bView').onclick=$('fr').onclick=()=>{$('lbImg').src=$('fr').src;$('lb').classList.add('on')};
 $('lb').onclick=()=>$('lb').classList.remove('on');
 $('mPrev').onclick=()=>{shown=new Date(shown.getFullYear(),shown.getMonth()-1,1);renderMonth()};
 $('mNext').onclick=()=>{shown=new Date(shown.getFullYear(),shown.getMonth()+1,1);renderMonth()};
